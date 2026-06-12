@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set editing = participant is defined and participant %}
+{% block title %}{{ 'Edit Participant' if editing else 'Register Participant' }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ 'Edit participant #' ~ participant.reg_no if editing else 'Register a participant' }}</h1>
+    <p class="muted">{{ 'Update participant details.' if editing else 'Add a new participant to the competition.' }}</p>
+  </div>
+</section>
+
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+  {% if not editing %}
+  <div class="field">
+    <label for="reg_no">Registration number</label>
+    <input type="number" id="reg_no" name="reg_no" min="1" required
+           value="{{ form.get('reg_no', '') }}" placeholder="e.g. 101">
+  </div>
+  {% endif %}
+
+  <div class="field">
+    <label for="name">Full name</label>
+    <input type="text" id="name" name="name" maxlength="100" required
+           value="{{ form.get('name', '') }}" placeholder="Participant name">
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="age_group">Age group</label>
+      <input type="number" id="age_group" name="age_group" min="1" max="120" required
+             value="{{ form.get('age_group', '') }}" placeholder="e.g. 16">
+    </div>
+    <div class="field">
+      <label for="city">City</label>
+      <input type="text" id="city" name="city" maxlength="100" required
+             value="{{ form.get('city', '') }}" placeholder="e.g. Mumbai">
+    </div>
+    <div class="field">
+      <label for="appearances">Appearances made</label>
+      <input type="number" id="appearances" name="appearances" min="0"
+             value="{{ form.get('appearances', 0) }}" placeholder="0">
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-loading-text="Saving…">{{ 'Save changes' if editing else 'Register participant' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.participants_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quizms"
+version = "1.0.0"
+description = "Quiz Software Management System — manage questions, participants and scores from a CLI or a Flask web dashboard."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Aashish Bharti", email = "aashish@marketdoctorsonline.com" }]
+keywords = ["quiz", "flask", "education", "dashboard", "sqlite", "mysql"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Flask",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education :: Testing",
+]
+dependencies = [
+    "flask>=3.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+mysql = ["mysql-connector-python>=8.0"]
+prod = ["waitress>=3.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+quizms = "quizms.cli:main"
+quizms-web = "quizms.web.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/aashishbharti04/quiz-management-system"
+Issues = "https://github.com/aashishbharti04/quiz-management-system/issues"
+Changelog = "https://github.com/aashishbharti04/quiz-management-system/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"quizms.web" = ["templates/**/*.html", "static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]

@@ -1,0 +1,3 @@
+# Runtime dependencies (or simply: pip install -e .)
+flask>=3.0
+python-dotenv>=1.0

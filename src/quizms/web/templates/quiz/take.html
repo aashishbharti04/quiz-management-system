@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Take Quiz{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Take the quiz</h1>
+    <p class="muted">{{ questions|length }} question{{ '' if questions|length == 1 else 's' }} — pick one option for each, then submit.</p>
+  </div>
+</section>
+
+{% if questions %}
+<form method="post" action="{{ url_for('dashboard.quiz_submit') }}" class="quiz-form" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+  {% for question in questions %}
+  <fieldset class="card quiz-question">
+    <legend>
+      <span class="chip">Q{{ loop.index }}</span>
+      {{ question.description }}
+    </legend>
+    <div class="quiz-options">
+      {% for letter, text in question.options.items() %}
+      <label class="quiz-option">
+        <input type="radio" name="q{{ question.question_no }}" value="{{ letter }}">
+        <span class="option-letter">{{ letter }}</span>
+        <span>{{ text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <div class="form-actions sticky-actions">
+    <button class="btn btn-primary btn-large" type="submit" data-loading-text="Scoring…">Submit answers</button>
+  </div>
+</form>
+{% else %}
+<section class="card empty-state">
+  <div class="empty-art" aria-hidden="true">📝</div>
+  <h2>No quiz available</h2>
+  <p>There are no questions in the bank yet. Add some questions first, then come back to play.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.questions_add') }}">Add questions</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<section class="card empty-state error-state">
+  <div class="empty-art" aria-hidden="true">⚠️</div>
+  <h1>500 — Something went wrong</h1>
+  <p>An unexpected error occurred on our side. Please try again in a moment.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.home') }}">Back to dashboard</a>
+  </div>
+</section>
+{% endblock %}

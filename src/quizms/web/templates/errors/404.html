@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<section class="card empty-state error-state">
+  <div class="empty-art" aria-hidden="true">🔍</div>
+  <h1>404 — Page not found</h1>
+  <p>The page you're looking for doesn't exist or may have moved.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.home') }}">Back to dashboard</a>
+  </div>
+</section>
+{% endblock %}

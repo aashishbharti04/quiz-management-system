@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Participants{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Participants</h1>
+    <p class="muted">{{ participants|length }} registered participant{{ '' if participants|length == 1 else 's' }}.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.participants_add') }}">+ Register participant</a>
+</section>
+
+{% if participants %}
+<div class="card table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Reg. No</th>
+        <th scope="col">Name</th>
+        <th scope="col">Age group</th>
+        <th scope="col">City</th>
+        <th scope="col">Appearances</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in participants %}
+      <tr>
+        <td data-label="Reg. No"><span class="chip">{{ p.reg_no }}</span></td>
+        <td data-label="Name">{{ p.name }}</td>
+        <td data-label="Age group">{{ p.age_group }}</td>
+        <td data-label="City">{{ p.city }}</td>
+        <td data-label="Appearances">{{ p.appearances }}</td>
+        <td data-label="Actions">
+          <div class="card-actions">
+            <a class="btn btn-small btn-ghost" href="{{ url_for('dashboard.participants_edit', reg_no=p.reg_no) }}">Edit</a>
+            <form method="post" action="{{ url_for('dashboard.participants_delete', reg_no=p.reg_no) }}" data-confirm="Delete participant {{ p.name }}?">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="btn btn-small btn-danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<section class="card empty-state">
+  <div class="empty-art" aria-hidden="true">🙋</div>
+  <h2>No participants yet</h2>
+  <p>Register your first participant to start tracking quiz appearances and scores.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.participants_add') }}">Register participant</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

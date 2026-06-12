@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<section class="card result-hero">
+  <p class="result-emoji" aria-hidden="true">{{ '🏆' if score >= 80 else '🎉' if score >= 50 else '💪' }}</p>
+  <h1>You scored {{ score }}%</h1>
+  <p class="muted">
+    {{ correct }} correct · {{ wrong }} wrong · {{ attempted }} of {{ total }} attempted
+  </p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.quiz_take') }}">Try again</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.scores_add') }}">Save to leaderboard</a>
+  </div>
+</section>
+
+<section class="page-head">
+  <h2>Review your answers</h2>
+</section>
+
+{% for item in results %}
+<article class="card quiz-question review {{ 'review-correct' if item.chosen == item.question.answer else 'review-wrong' if item.chosen else 'review-skipped' }}">
+  <div class="card-head">
+    <span class="chip">Q{{ loop.index }}</span>
+    <span class="review-status">
+      {% if item.chosen == item.question.answer %}✓ Correct
+      {% elif item.chosen %}✗ Incorrect
+      {% else %}— Skipped{% endif %}
+    </span>
+  </div>
+  <h3 class="question-text">{{ item.question.description }}</h3>
+  <ul class="option-list">
+    {% for letter, text in item.question.options.items() %}
+    <li class="{{ 'correct' if letter == item.question.answer else 'chosen-wrong' if letter == item.chosen else '' }}">
+      <span class="option-letter">{{ letter }}</span> {{ text }}
+      {% if letter == item.question.answer %}<span class="badge-correct">✓ Answer</span>{% endif %}
+      {% if letter == item.chosen and letter != item.question.answer %}<span class="badge-wrong">Your pick</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</article>
+{% endfor %}
+{% endblock %}

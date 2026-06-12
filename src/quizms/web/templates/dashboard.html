@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Everything happening across your quizzes, at a glance.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.quiz_take') }}">Start a Quiz</a>
+</section>
+
+<section class="stat-grid" aria-label="Key statistics">
+  <article class="card stat-card skeleton-target">
+    <span class="stat-label">Questions</span>
+    <span class="stat-value">{{ question_count }}</span>
+    <a class="stat-link" href="{{ url_for('dashboard.questions_list') }}">Manage questions →</a>
+  </article>
+  <article class="card stat-card skeleton-target">
+    <span class="stat-label">Participants</span>
+    <span class="stat-value">{{ participant_count }}</span>
+    <a class="stat-link" href="{{ url_for('dashboard.participants_list') }}">Manage participants →</a>
+  </article>
+  <article class="card stat-card skeleton-target">
+    <span class="stat-label">Scores recorded</span>
+    <span class="stat-value">{{ score_count }}</span>
+    <a class="stat-link" href="{{ url_for('dashboard.scores_list') }}">View leaderboard →</a>
+  </article>
+  <article class="card stat-card skeleton-target">
+    <span class="stat-label">Average score</span>
+    <span class="stat-value">{{ average_score }}</span>
+    <span class="stat-link muted">across all participants</span>
+  </article>
+</section>
+
+{% if question_count == 0 and participant_count == 0 %}
+<section class="card empty-state">
+  <div class="empty-art" aria-hidden="true">🎯</div>
+  <h2>Welcome to QuizMS!</h2>
+  <p>Your database is empty. Add your first question, register participants — or load a ready-made demo dataset to explore the dashboard.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.questions_add') }}">Add a question</a>
+    <form method="post" action="{{ url_for('dashboard.seed') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost" type="submit" data-loading-text="Loading demo data…">Load demo data</button>
+    </form>
+  </div>
+</section>
+{% else %}
+<div class="two-col">
+  <section class="card" aria-labelledby="leaderboard-heading">
+    <div class="card-head">
+      <h2 id="leaderboard-heading">Top performers</h2>
+      <a class="link" href="{{ url_for('dashboard.scores_list') }}">View all</a>
+    </div>
+    {% if leaderboard %}
+    <ol class="leaderboard">
+      {% for entry in leaderboard %}
+      <li>
+        <span class="rank rank-{{ loop.index }}">{{ loop.index }}</span>
+        <span class="leader-name">{{ entry.participant_name }}</span>
+        <span class="leader-score">{{ entry.score }} pts</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="empty-inline">No scores yet — <a href="{{ url_for('dashboard.scores_add') }}">record the first one</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="recent-heading">
+    <div class="card-head">
+      <h2 id="recent-heading">Latest questions</h2>
+      <a class="link" href="{{ url_for('dashboard.questions_list') }}">View all</a>
+    </div>
+    {% if recent_questions %}
+    <ul class="recent-list">
+      {% for question in recent_questions %}
+      <li>
+        <span class="chip">#{{ question.question_no }}</span>
+        <span class="recent-text">{{ question.description }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-inline">No questions yet — <a href="{{ url_for('dashboard.questions_add') }}">add one</a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

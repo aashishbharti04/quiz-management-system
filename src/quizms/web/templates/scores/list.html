@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Leaderboard</h1>
+    <p class="muted">{{ scores|length }} score{{ '' if scores|length == 1 else 's' }} recorded, ranked highest first.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.scores_add') }}">+ Record score</a>
+</section>
+
+{% if scores %}
+<div class="card table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Rank</th>
+        <th scope="col">Reg. No</th>
+        <th scope="col">Name</th>
+        <th scope="col">Score</th>
+        <th scope="col">Correct</th>
+        <th scope="col">Wrong</th>
+        <th scope="col">Attempted</th>
+        <th scope="col">Accuracy</th>
+        <th scope="col"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in scores %}
+      <tr>
+        <td data-label="Rank"><span class="rank rank-{{ loop.index if loop.index <= 3 else 'n' }}">{{ loop.index }}</span></td>
+        <td data-label="Reg. No"><span class="chip">{{ s.reg_no }}</span></td>
+        <td data-label="Name">{{ s.participant_name }}</td>
+        <td data-label="Score"><strong>{{ s.score }}</strong></td>
+        <td data-label="Correct">{{ s.total_correct }}</td>
+        <td data-label="Wrong">{{ s.total_wrong }}</td>
+        <td data-label="Attempted">{{ s.total_attempted }}</td>
+        <td data-label="Accuracy">
+          <span class="accuracy-bar" aria-label="Accuracy {{ s.accuracy }} percent">
+            <span class="accuracy-fill" data-accuracy="{{ s.accuracy }}"></span>
+          </span>
+          {{ s.accuracy }}%
+        </td>
+        <td data-label="Actions">
+          <form method="post" action="{{ url_for('dashboard.scores_delete', reg_no=s.reg_no) }}" data-confirm="Delete the score for {{ s.participant_name }}?">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-small btn-danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<section class="card empty-state">
+  <div class="empty-art" aria-hidden="true">🏆</div>
+  <h2>No scores yet</h2>
+  <p>Record a score manually, or have a participant take a quiz to populate the leaderboard.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.scores_add') }}">Record a score</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.quiz_take') }}">Take a quiz</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

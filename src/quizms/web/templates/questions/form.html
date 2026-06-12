@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set editing = question is defined and question %}
+{% block title %}{{ 'Edit Question' if editing else 'Add Question' }}{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>{{ 'Edit question #' ~ question.question_no if editing else 'Add a question' }}</h1>
+    <p class="muted">{{ 'Update the wording, options or answer.' if editing else 'Create a multiple-choice question with four options.' }}</p>
+  </div>
+</section>
+
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+  {% if not editing %}
+  <div class="field">
+    <label for="question_no">Question number</label>
+    <input type="number" id="question_no" name="question_no" min="1" required
+           value="{{ form.get('question_no', '') }}" placeholder="e.g. 1">
+  </div>
+  {% endif %}
+
+  <div class="field">
+    <label for="description">Question description</label>
+    <textarea id="description" name="description" rows="3" maxlength="2000" required
+              placeholder="Type the full question…">{{ form.get('description', '') }}</textarea>
+  </div>
+
+  <div class="field-row">
+    {% for letter in ['a', 'b', 'c', 'd'] %}
+    <div class="field">
+      <label for="option_{{ letter }}">Option {{ letter|upper }}</label>
+      <input type="text" id="option_{{ letter }}" name="option_{{ letter }}" maxlength="500" required
+             value="{{ form.get('option_' ~ letter, '') }}" placeholder="Option {{ letter|upper }}">
+    </div>
+    {% endfor %}
+  </div>
+
+  <fieldset class="field">
+    <legend>Correct answer</legend>
+    <div class="radio-row">
+      {% for letter in ['A', 'B', 'C', 'D'] %}
+      <label class="radio-pill">
+        <input type="radio" name="answer" value="{{ letter }}" required
+               {% if form.get('answer', '')|upper == letter %}checked{% endif %}>
+        <span>{{ letter }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-loading-text="Saving…">{{ 'Save changes' if editing else 'Add question' }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.questions_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

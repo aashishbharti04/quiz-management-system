@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Record Score{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Record a score</h1>
+    <p class="muted">Recording a score for an existing registration number replaces the previous entry.</p>
+  </div>
+</section>
+
+<form class="card form-card" method="post" novalidate>
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+  <div class="field-row">
+    <div class="field">
+      <label for="reg_no">Registration number</label>
+      <input type="number" id="reg_no" name="reg_no" min="1" required
+             value="{{ form.get('reg_no', '') }}" placeholder="e.g. 101">
+    </div>
+    <div class="field">
+      <label for="participant_name">Participant name</label>
+      <input type="text" id="participant_name" name="participant_name" maxlength="100" required
+             value="{{ form.get('participant_name', '') }}" placeholder="Participant name"
+             list="participant-names">
+      {% if participants %}
+      <datalist id="participant-names">
+        {% for p in participants %}
+        <option value="{{ p.name }}">Reg. {{ p.reg_no }} — {{ p.city }}</option>
+        {% endfor %}
+      </datalist>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="score">Score</label>
+      <input type="number" id="score" name="score" min="0" required
+             value="{{ form.get('score', '') }}" placeholder="e.g. 80">
+    </div>
+    <div class="field">
+      <label for="total_correct">Total correct</label>
+      <input type="number" id="total_correct" name="total_correct" min="0" required
+             value="{{ form.get('total_correct', '') }}" placeholder="e.g. 8">
+    </div>
+    <div class="field">
+      <label for="total_wrong">Total wrong</label>
+      <input type="number" id="total_wrong" name="total_wrong" min="0" required
+             value="{{ form.get('total_wrong', '') }}" placeholder="e.g. 2">
+    </div>
+    <div class="field">
+      <label for="total_attempted">Total attempted</label>
+      <input type="number" id="total_attempted" name="total_attempted" min="0" required
+             value="{{ form.get('total_attempted', '') }}" placeholder="e.g. 10">
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit" data-loading-text="Saving…">Record score</button>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.scores_list') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

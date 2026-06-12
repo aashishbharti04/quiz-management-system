@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Questions{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Questions</h1>
+    <p class="muted">{{ questions|length }} question{{ '' if questions|length == 1 else 's' }} in the bank.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.questions_add') }}">+ Add question</a>
+</section>
+
+{% if questions %}
+<div class="question-grid">
+  {% for question in questions %}
+  <article class="card question-card">
+    <div class="card-head">
+      <span class="chip">#{{ question.question_no }}</span>
+      <div class="card-actions">
+        <a class="btn btn-small btn-ghost" href="{{ url_for('dashboard.questions_edit', question_no=question.question_no) }}">Edit</a>
+        <form method="post" action="{{ url_for('dashboard.questions_delete', question_no=question.question_no) }}" data-confirm="Delete question #{{ question.question_no }}?">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </div>
+    </div>
+    <h2 class="question-text">{{ question.description }}</h2>
+    <ul class="option-list">
+      {% for letter, text in question.options.items() %}
+      <li class="{{ 'correct' if letter == question.answer else '' }}">
+        <span class="option-letter">{{ letter }}</span> {{ text }}
+        {% if letter == question.answer %}<span class="badge-correct" aria-label="Correct answer">✓ Answer</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="card empty-state">
+  <div class="empty-art" aria-hidden="true">❓</div>
+  <h2>No questions yet</h2>
+  <p>The question bank is empty. Add your first question to get started.</p>
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.questions_add') }}">Add a question</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
